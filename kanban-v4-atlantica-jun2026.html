@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Atlântica — Kanban V4 Junho 2026</title>
+<style>
+  :root {
+    --bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;
+    --sub:#94a3b8;--red:#ef4444;--green:#10b981;--yellow:#f59e0b;
+    --blue:#3b82f6;--purple:#a855f7;--sky:#38bdf8;--orange:#f97316;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);
+        font-family:'Segoe UI',system-ui,sans-serif;
+        padding:28px;max-width:1400px;margin:0 auto;}
+  h1{font-size:1.5rem;font-weight:700;margin-bottom:4px;}
+  h2{font-size:.92rem;font-weight:700;color:var(--blue);margin-bottom:12px;}
+  .subtitle{color:var(--sub);font-size:.87rem;margin-bottom:24px;}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:22px;}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;
+        padding:14px;text-align:center;}
+  .kpi-label{font-size:.65rem;color:var(--sub);text-transform:uppercase;
+              letter-spacing:.05em;margin-bottom:5px;}
+  .kpi-val{font-size:1.75rem;font-weight:800;}
+  .kpi-sub{font-size:.68rem;color:var(--sub);margin-top:3px;}
+  .kpi.blue  .kpi-val{color:var(--blue);}
+  .kpi.sky   .kpi-val{color:var(--sky);}
+  .kpi.purple.kpi-val{color:var(--purple);}
+  .kpi.green .kpi-val{color:var(--green);}
+  .kpi.red   .kpi-val{color:var(--red);}
+  .kpi.yellow.kpi-val{color:var(--yellow);}
+
+  .section{background:var(--card);border:1px solid var(--border);
+            border-radius:10px;padding:18px;margin-bottom:18px;}
+  .dois{display:grid;grid-template-columns:5fr 7fr;gap:16px;margin-bottom:18px;}
+  .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px;}
+
+  table{width:100%;border-collapse:collapse;font-size:.79rem;}
+  th{background:#0f172a;color:var(--sub);text-align:left;padding:7px 9px;
+      font-size:.65rem;text-transform:uppercase;letter-spacing:.04em;
+      border-bottom:1px solid var(--border);}
+  td{padding:6px 9px;border-bottom:1px solid #1e2d3d;vertical-align:middle;}
+  tr:hover td{filter:brightness(1.12);}
+
+  .phase-entry td{background:transparent;}
+  .phase-mql td{background:#0a1e30;}
+  .phase-sql td{background:#0d1a30;border-left:3px solid var(--purple);}
+  .phase-ganho td{background:#052e16;border-left:3px solid var(--green);}
+  .phase-perdido td{background:#1a0a0a;border-left:3px solid var(--red);opacity:.6;}
+
+  .stage-name{font-size:.82rem;}
+  .stage-num{text-align:right;font-weight:800;width:50px;}
+  .stage-pct{text-align:right;color:var(--sub);width:48px;font-size:.73rem;}
+  .bar-cell{width:45%;padding-right:10px;}
+  .bar-wrap{background:#0f172a;border-radius:4px;height:11px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;background:var(--sky);}
+  .phase-mql .bar-fill{background:var(--sky);}
+  .phase-sql .bar-fill{background:var(--purple);}
+  .phase-ganho .bar-fill{background:var(--green);}
+  .phase-perdido .bar-fill{background:var(--red);}
+
+  .badge-mql{background:#0c2a4a;color:var(--sky);padding:1px 7px;border-radius:4px;font-size:.63rem;font-weight:700;margin-left:6px;}
+  .badge-sql{background:#1e1b4b;color:#a5b4fc;padding:1px 7px;border-radius:4px;font-size:.63rem;font-weight:700;margin-left:6px;}
+  .badge-ganho{background:#052e16;color:var(--green);padding:1px 7px;border-radius:4px;font-size:.63rem;font-weight:700;margin-left:6px;}
+  .badge-perdido{background:#1a0a0a;color:#fca5a5;padding:1px 7px;border-radius:4px;font-size:.63rem;font-weight:700;margin-left:6px;}
+
+  .bdg-fb{background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:4px;font-size:.67rem;font-weight:700;}
+  .bdg-ig{background:#4a044e;color:#e879f9;padding:2px 7px;border-radius:4px;font-size:.67rem;font-weight:700;}
+  .bdg-g {background:#14532d;color:#86efac;padding:2px 7px;border-radius:4px;font-size:.67rem;font-weight:700;}
+  .bdg-sem{background:#1e293b;color:#475569;padding:2px 7px;border-radius:4px;font-size:.67rem;}
+  .bdg-o{background:#1e293b;color:var(--sub);padding:2px 7px;border-radius:4px;font-size:.67rem;}
+
+  .utm-val{color:var(--text);font-size:.76rem;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .utm-num{text-align:right;font-weight:700;width:38px;}
+  .utm-pct{text-align:right;color:var(--sub);font-size:.7rem;width:44px;}
+  .mini-bar-wrap{background:#0f172a;border-radius:4px;height:9px;overflow:hidden;}
+  .mini-bar{height:100%;background:var(--sky);border-radius:4px;}
+
+  .table-wrap{overflow-x:auto;max-height:420px;overflow-y:auto;}
+  .date-col{width:78px;color:var(--sub);font-size:.74rem;white-space:nowrap;}
+  .name-col{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+  .stage-nm{color:var(--sub);font-size:.7rem;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .med-col{color:var(--sky);font-size:.71rem;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cont-col{color:var(--yellow);font-size:.71rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .camp-col{color:var(--sub);font-size:.68rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .sep{font-size:1rem;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:16px;margin-top:4px;}
+  .pill{background:var(--blue);color:#fff;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:700;margin-left:8px;}
+  .pill-sky{background:#0c4a6e;color:var(--sky);}
+  .pill-purple{background:#2e1065;color:#a5b4fc;}
+  .footer{text-align:center;color:var(--sub);font-size:.73rem;margin-top:22px;}
+</style>
+</head>
+<body>
+
+<h1>Atlântica Máquinas — Kanban V4 · Funil 2026 · Junho</h1>
+<p class="subtitle">Leads criados 01–15/jun com tags V4 · Funil de Vendas 2026 · 16/06/2026 11:55</p>
+
+<div class="kpis">
+  <div class="kpi blue">
+    <div class="kpi-label">Total leads V4</div>
+    <div class="kpi-val">340</div>
+    <div class="kpi-sub">criados 01–15/jun</div>
+  </div>
+  <div class="kpi sky">
+    <div class="kpi-label">MQL</div>
+    <div class="kpi-val">51</div>
+    <div class="kpi-sub">15.0% do total</div>
+  </div>
+  <div class="kpi purple">
+    <div class="kpi-label">SQL</div>
+    <div class="kpi-val">18</div>
+    <div class="kpi-sub">5.3% do total</div>
+  </div>
+  <div class="kpi green">
+    <div class="kpi-label">Vendas ganhas</div>
+    <div class="kpi-val">4</div>
+    <div class="kpi-sub">fechadas no período</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">Perdidos</div>
+    <div class="kpi-val">28</div>
+    <div class="kpi-sub">8.2% do total</div>
+  </div>
+  <div class="kpi yellow">
+    <div class="kpi-label">Em andamento</div>
+    <div class="kpi-val">308</div>
+    <div class="kpi-sub">ativos no funil</div>
+  </div>
+</div>
+
+<!-- Kanban -->
+<div class="dois">
+  <div class="section">
+    <h2>Distribuição por etapa — kanban</h2>
+    <table>
+      <thead>
+        <tr><th>Etapa</th><th style="text-align:right">Leads</th><th style="text-align:right">%</th><th>Volume</th></tr>
+      </thead>
+      <tbody>
+    <tr class="phase-entry">
+      <td class="stage-name">Leads para entrar em contato</td>
+      <td class="stage-num">8</td>
+      <td class="stage-pct">2.4%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:5%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-entry">
+      <td class="stage-name">Follow Up 01 — 1º contato</td>
+      <td class="stage-num">159</td>
+      <td class="stage-pct">46.8%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:100%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-entry">
+      <td class="stage-name">Follow Up 02 — 2ª tentativa</td>
+      <td class="stage-num">40</td>
+      <td class="stage-pct">11.8%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:25%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-entry">
+      <td class="stage-name">Follow Up 03 — 3ª tentativa</td>
+      <td class="stage-num">12</td>
+      <td class="stage-pct">3.5%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:8%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-entry">
+      <td class="stage-name">Follow Up 04 — 4ª tentativa</td>
+      <td class="stage-num">20</td>
+      <td class="stage-pct">5.9%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:13%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-mql">
+      <td class="stage-name">Apresentação da máquina <span class="badge-mql">MQL</span></td>
+      <td class="stage-num">34</td>
+      <td class="stage-pct">10.0%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:21%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-mql">
+      <td class="stage-name">Follow Up 01 — ativa (pós apres.) <span class="badge-mql">MQL</span></td>
+      <td class="stage-num">14</td>
+      <td class="stage-pct">4.1%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:9%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-mql">
+      <td class="stage-name">Follow Up 02 — ativa (pós apres.) <span class="badge-mql">MQL</span></td>
+      <td class="stage-num">2</td>
+      <td class="stage-pct">0.6%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:1%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-mql">
+      <td class="stage-name">Follow Up 03 — ativa (pós apres.) <span class="badge-mql">MQL</span></td>
+      <td class="stage-num">1</td>
+      <td class="stage-pct">0.3%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:1%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-sql">
+      <td class="stage-name">Orçamento enviado <span class="badge-sql">SQL</span></td>
+      <td class="stage-num">6</td>
+      <td class="stage-pct">1.8%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:4%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-sql">
+      <td class="stage-name">Negociação <span class="badge-sql">SQL</span></td>
+      <td class="stage-num">4</td>
+      <td class="stage-pct">1.2%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:3%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-sql">
+      <td class="stage-name">Fechamento no futuro <span class="badge-sql">SQL</span></td>
+      <td class="stage-num">8</td>
+      <td class="stage-pct">2.4%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:5%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-ganho">
+      <td class="stage-name">Venda ganha <span class="badge-ganho">Ganho</span></td>
+      <td class="stage-num">4</td>
+      <td class="stage-pct">1.2%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:3%"></div></div>
+      </td>
+    </tr>
+    <tr class="phase-perdido">
+      <td class="stage-name">Venda perdida <span class="badge-perdido">Perdido</span></td>
+      <td class="stage-num">28</td>
+      <td class="stage-pct">8.2%</td>
+      <td class="bar-cell">
+        <div class="bar-wrap"><div class="bar-fill" style="width:18%"></div></div>
+      </td>
+    </tr></tbody>
+    </table>
+    <div style="display:flex;gap:14px;margin-top:10px;font-size:.72rem;color:var(--sub);flex-wrap:wrap;">
+      <span style="color:var(--sky)">■ MQL</span>
+      <span style="color:var(--purple)">■ SQL</span>
+      <span style="color:var(--green)">■ Ganho</span>
+      <span style="color:#fca5a5">■ Perdido</span>
+    </div>
+  </div>
+
+  <!-- Funil visual -->
+  <div class="section">
+    <h2>Funil de conversão</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:110px;font-size:.73rem;color:var(--sub);text-align:right;">Leads gerados</div>
+        <div style="flex:1;background:#0f172a;border-radius:5px;height:28px;overflow:hidden;">
+          <div style="height:100%;width:100.0%;background:#3b82f6;border-radius:5px;display:flex;align-items:center;padding:0 8px;">
+            <span style="font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;">340 &nbsp;<span style="opacity:.7;font-weight:400">(100.0%)</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:110px;font-size:.73rem;color:var(--sub);text-align:right;">Em contato</div>
+        <div style="flex:1;background:#0f172a;border-radius:5px;height:28px;overflow:hidden;">
+          <div style="height:100%;width:67.9%;background:#64748b;border-radius:5px;display:flex;align-items:center;padding:0 8px;">
+            <span style="font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;">231 &nbsp;<span style="opacity:.7;font-weight:400">(67.9%)</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:110px;font-size:.73rem;color:var(--sub);text-align:right;">MQL</div>
+        <div style="flex:1;background:#0f172a;border-radius:5px;height:28px;overflow:hidden;">
+          <div style="height:100%;width:15.0%;background:#38bdf8;border-radius:5px;display:flex;align-items:center;padding:0 8px;">
+            <span style="font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;">51 &nbsp;<span style="opacity:.7;font-weight:400">(15.0%)</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:110px;font-size:.73rem;color:var(--sub);text-align:right;">SQL</div>
+        <div style="flex:1;background:#0f172a;border-radius:5px;height:28px;overflow:hidden;">
+          <div style="height:100%;width:5.3%;background:#a855f7;border-radius:5px;display:flex;align-items:center;padding:0 8px;">
+            <span style="font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;">18 &nbsp;<span style="opacity:.7;font-weight:400">(5.3%)</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:110px;font-size:.73rem;color:var(--sub);text-align:right;">Vendas</div>
+        <div style="flex:1;background:#0f172a;border-radius:5px;height:28px;overflow:hidden;">
+          <div style="height:100%;width:1.2%;background:#10b981;border-radius:5px;display:flex;align-items:center;padding:0 8px;">
+            <span style="font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;">4 &nbsp;<span style="opacity:.7;font-weight:400">(1.2%)</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:110px;font-size:.73rem;color:var(--sub);text-align:right;">Perdidos</div>
+        <div style="flex:1;background:#0f172a;border-radius:5px;height:28px;overflow:hidden;">
+          <div style="height:100%;width:8.2%;background:#ef4444;border-radius:5px;display:flex;align-items:center;padding:0 8px;">
+            <span style="font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap;">28 &nbsp;<span style="opacity:.7;font-weight:400">(8.2%)</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;font-size:.75rem;color:var(--sub);line-height:1.8;">
+      <div>Lead → MQL: <strong style="color:var(--sky)">15.0%</strong></div>
+      <div>MQL → SQL: <strong style="color:var(--purple)">35.3%</strong></div>
+      <div>SQL → Venda: <strong style="color:var(--green)">22.2%</strong></div>
+      <div>Lead → Venda: <strong style="color:var(--green)">1.2%</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- MQL UTMs -->
+<div class="sep">Origens dos MQL de junho <span class="pill pill-sky">51 MQL · 41 com UTM</span></div>
+<div class="tres">
+  <div class="section">
+    <h2>Por Source</h2>
+    <table><thead><tr><th>Source</th><th>Leads</th><th style="min-width:60px"></th><th></th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="utm-val">ig</td>
+          <td class="utm-num">24</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:47.1%"></div></div></td>
+          <td class="utm-pct">47.1%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">fb</td>
+          <td class="utm-num">14</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:27.5%"></div></div></td>
+          <td class="utm-pct">27.5%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">—</td>
+          <td class="utm-num">10</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:19.6%"></div></div></td>
+          <td class="utm-pct">19.6%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">google</td>
+          <td class="utm-num">3</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:5.9%"></div></div></td>
+          <td class="utm-pct">5.9%</td>
+        </tr></tbody></table>
+  </div>
+  <div class="section">
+    <h2>Por Conjunto (medium)</h2>
+    <table><thead><tr><th>Conjunto</th><th>Leads</th><th style="min-width:60px"></th><th></th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="utm-val">00- Lal Lista de Clientes l 25-50</td>
+          <td class="utm-num">9</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:22.0%"></div></div></td>
+          <td class="utm-pct">22.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="utm-num">9</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:22.0%"></div></div></td>
+          <td class="utm-pct">22.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="utm-num">9</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:22.0%"></div></div></td>
+          <td class="utm-pct">22.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00- Interesses Construção e Investimento l 25-50 - Videos</td>
+          <td class="utm-num">5</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:12.2%"></div></div></td>
+          <td class="utm-pct">12.2%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00-Lal Lista de Clientes l 25-50-maquinas-hidraulicas</td>
+          <td class="utm-num">3</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:7.3%"></div></div></td>
+          <td class="utm-pct">7.3%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">cpc</td>
+          <td class="utm-num">3</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:7.3%"></div></div></td>
+          <td class="utm-pct">7.3%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00 - ADV+ [RMKT] Envolvimento 365d</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:4.9%"></div></div></td>
+          <td class="utm-pct">4.9%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00 - ADV+ [RMKT] Envolvimento 365d - Prova Social</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:2.4%"></div></div></td>
+          <td class="utm-pct">2.4%</td>
+        </tr></tbody></table>
+  </div>
+  <div class="section">
+    <h2>Por Criativo (content)</h2>
+    <table><thead><tr><th>Content</th><th>Leads</th><th style="min-width:60px"></th><th></th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="utm-val">Ad 02- video</td>
+          <td class="utm-num">10</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:24.4%"></div></div></td>
+          <td class="utm-pct">24.4%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">Ad 07- Vídeo</td>
+          <td class="utm-num">9</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:22.0%"></div></div></td>
+          <td class="utm-pct">22.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">Ad 03- videomaker bom</td>
+          <td class="utm-num">8</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:19.5%"></div></div></td>
+          <td class="utm-pct">19.5%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">[AD8][VID]</td>
+          <td class="utm-num">5</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:12.2%"></div></div></td>
+          <td class="utm-pct">12.2%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">Ad 03- Videos - formas</td>
+          <td class="utm-num">5</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:12.2%"></div></div></td>
+          <td class="utm-pct">12.2%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">ad11-video-maquina</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:2.4%"></div></div></td>
+          <td class="utm-pct">2.4%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">772685602697</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:2.4%"></div></div></td>
+          <td class="utm-pct">2.4%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">797612380306</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:2.4%"></div></div></td>
+          <td class="utm-pct">2.4%</td>
+        </tr></tbody></table>
+  </div>
+</div>
+<div class="section">
+  <h2>MQL de junho — detalhe por lead</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Criado</th><th>Lead</th><th>Estágio atual</th><th>Source</th><th>Conjunto</th><th>Criativo</th><th>Campanha</th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="date-col">15/06/2026</td>
+          <td class="name-col">Samuel (62) 2075 Anuncio Instagram</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">15/06/2026</td>
+          <td class="name-col">Paulo Eduardo santos</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">14/06/2026</td>
+          <td class="name-col">Lead #27684830</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">14/06/2026</td>
+          <td class="name-col">São João de Meriti- webnario</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-g">Google</span></td>
+          <td class="med-col">cpc</td>
+          <td class="cont-col">797693541329</td>
+          <td class="camp-col">20872346802</td>
+        </tr>
+        <tr>
+          <td class="date-col">13/06/2026</td>
+          <td class="name-col">Leandro (31) 2095 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">13/06/2026</td>
+          <td class="name-col">Marcos (22) 3822 - Anuncio Instagram</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">13/06/2026</td>
+          <td class="name-col">Edmilson (84) 9139 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">13/06/2026</td>
+          <td class="name-col">Jose da Silva</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">12/06/2026</td>
+          <td class="name-col">Eldre</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">11/06/2026</td>
+          <td class="name-col">Neto Bronson</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00 - ADV+ [RMKT] Envolvimento 365d</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">11/06/2026</td>
+          <td class="name-col">Dionathas</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">11/06/2026</td>
+          <td class="name-col">Edmilson (83) 4946 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">10/06/2026</td>
+          <td class="name-col">Lead #27654398</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">09/06/2026</td>
+          <td class="name-col">Odorico Sebastião de Almeida</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">09/06/2026</td>
+          <td class="name-col">Raul Konrath</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">09/06/2026</td>
+          <td class="name-col">Luiz (61) 6066 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">09/06/2026</td>
+          <td class="name-col">Marcos (94) 4036 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">09/06/2026</td>
+          <td class="name-col">Alan Comptec Compressores</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00-Lal Lista de Clientes l 25-50-maquinas-hidrauli…</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">08/06/2026</td>
+          <td class="name-col">Lead #27635670</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">Fabiano Monezi</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">Jose Rayck</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">José Marcio</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">Mário Matias dos Santos</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00 - ADV+ [RMKT] Envolvimento 365d - Prova Social</td>
+          <td class="cont-col">ad11-video-maquina</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">Valdir Antonio Da Silva Valdir</td>
+          <td class="stage-nm">Follow Up 02 — ativa (pós apres.)</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00 - ADV+ [RMKT] Envolvimento 365d</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">Neilton Barbosa</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">06/06/2026</td>
+          <td class="name-col">Vinícios (63) 6992 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">06/06/2026</td>
+          <td class="name-col">Jair Pereira</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">06/06/2026</td>
+          <td class="name-col">Wellingtton Batista</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">06/06/2026</td>
+          <td class="name-col">Marcio (33) 9115 - CRM</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">RUBENS AUGUSTO FREITAS PEREIRA</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-g">Google</span></td>
+          <td class="med-col">cpc</td>
+          <td class="cont-col">772685602697</td>
+          <td class="camp-col">20848125317</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Andrey</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-g">Google</span></td>
+          <td class="med-col">cpc</td>
+          <td class="cont-col">797612380306</td>
+          <td class="camp-col">20848125317</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Elias Moreira</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Luan Ribeiro</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Davi Oliveira</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Manuel Diomedes</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Aline Angiolis</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Roger Bruno</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00-Lal Lista de Clientes l 25-50-maquinas-hidrauli…</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Anderson (87) 0523 - Anuncio Instagram</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">José (74) 0298 - Anuncio Instagram</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Rafael Melo</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Necinaldo Paz</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">04/06/2026</td>
+          <td class="name-col">Magno Rubens</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">03/06/2026</td>
+          <td class="name-col">Weslley Matos</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">03/06/2026</td>
+          <td class="name-col">Antonio Marcos Oliveira</td>
+          <td class="stage-nm">Follow Up 03 — ativa (pós apres.)</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Ronildo Magelo</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Elias Da Silva Soares</td>
+          <td class="stage-nm">Follow Up 02 — ativa (pós apres.)</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Flavinho Luciano</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00-Lal Lista de Clientes l 25-50-maquinas-hidrauli…</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Lead #27586786</td>
+          <td class="stage-nm">Apresentação da máquina</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Wilian Cesar</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">01/06/2026</td>
+          <td class="name-col">Suellem (62) 3059 - CRM</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">01/06/2026</td>
+          <td class="name-col">Rcr D'ambrosio Dam</td>
+          <td class="stage-nm">Follow Up 01 — ativa (pós apres.)</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Eng. Civil e Construção l 25-50</td>
+          <td class="cont-col">Ad 07- Vídeo</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr></tbody>
+  </table></div>
+</div>
+
+<!-- SQL UTMs -->
+<div class="sep" style="margin-top:24px;">Origens dos SQL de junho <span class="pill pill-purple">18 SQL · 10 com UTM</span></div>
+<div class="tres">
+  <div class="section">
+    <h2>Por Source</h2>
+    <table><thead><tr><th>Source</th><th>Leads</th><th style="min-width:60px"></th><th></th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="utm-val">—</td>
+          <td class="utm-num">8</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:44.4%"></div></div></td>
+          <td class="utm-pct">44.4%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">ig</td>
+          <td class="utm-num">4</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:22.2%"></div></div></td>
+          <td class="utm-pct">22.2%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">fb</td>
+          <td class="utm-num">3</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:16.7%"></div></div></td>
+          <td class="utm-pct">16.7%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">google</td>
+          <td class="utm-num">3</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:16.7%"></div></div></td>
+          <td class="utm-pct">16.7%</td>
+        </tr></tbody></table>
+  </div>
+  <div class="section">
+    <h2>Por Conjunto (medium)</h2>
+    <table><thead><tr><th>Conjunto</th><th>Leads</th><th style="min-width:60px"></th><th></th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="utm-val">cpc</td>
+          <td class="utm-num">3</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:30.0%"></div></div></td>
+          <td class="utm-pct">30.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00-Lal Lista de Clientes l 25-50-maquinas-hidraulicas</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00- Interesses Construção e Investimento l 25-50 - Videos</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">00- Lal Lista de Clientes l 25-50</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:10.0%"></div></div></td>
+          <td class="utm-pct">10.0%</td>
+        </tr></tbody></table>
+  </div>
+  <div class="section">
+    <h2>Por Criativo (content)</h2>
+    <table><thead><tr><th>Content</th><th>Leads</th><th style="min-width:60px"></th><th></th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="utm-val">Ad 03- videomaker bom</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">797612380306</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">[AD8][VID]</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">Ad 03- Videos - formas</td>
+          <td class="utm-num">2</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:20.0%"></div></div></td>
+          <td class="utm-pct">20.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">Ad 02- video</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:10.0%"></div></div></td>
+          <td class="utm-pct">10.0%</td>
+        </tr>
+        <tr>
+          <td class="utm-val">797693541329</td>
+          <td class="utm-num">1</td>
+          <td><div class="mini-bar-wrap"><div class="mini-bar" style="width:10.0%"></div></div></td>
+          <td class="utm-pct">10.0%</td>
+        </tr></tbody></table>
+  </div>
+</div>
+<div class="section">
+  <h2>SQL de junho — detalhe por lead</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Criado</th><th>Lead</th><th>Estágio atual</th><th>Source</th><th>Conjunto</th><th>Criativo</th><th>Campanha</th></tr></thead>
+    <tbody>
+        <tr>
+          <td class="date-col">15/06/2026</td>
+          <td class="name-col">Lead #27689472</td>
+          <td class="stage-nm">Orçamento enviado</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">11/06/2026</td>
+          <td class="name-col">Lead #27662638</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">10/06/2026</td>
+          <td class="name-col">Tiago Cechetto</td>
+          <td class="stage-nm">Orçamento enviado</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">10/06/2026</td>
+          <td class="name-col">Alberto Ramos Gonçalves</td>
+          <td class="stage-nm">Orçamento enviado</td>
+          <td><span class="bdg-g">Google</span></td>
+          <td class="med-col">cpc</td>
+          <td class="cont-col">797693541329</td>
+          <td class="camp-col">20872346802</td>
+        </tr>
+        <tr>
+          <td class="date-col">09/06/2026</td>
+          <td class="name-col">Alex</td>
+          <td class="stage-nm">Negociação</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">08/06/2026</td>
+          <td class="name-col">Lead #27637504</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">08/06/2026</td>
+          <td class="name-col">Thalles Stallone</td>
+          <td class="stage-nm">Negociação</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">07/06/2026</td>
+          <td class="name-col">Carlito Nery Dos Santos</td>
+          <td class="stage-nm">Orçamento enviado</td>
+          <td><span class="bdg-g">Google</span></td>
+          <td class="med-col">cpc</td>
+          <td class="cont-col">797612380306</td>
+          <td class="camp-col">20848125317</td>
+        </tr>
+        <tr>
+          <td class="date-col">06/06/2026</td>
+          <td class="name-col">Fernanda Dayana Teixeira Negreiros</td>
+          <td class="stage-nm">Orçamento enviado</td>
+          <td><span class="bdg-g">Google</span></td>
+          <td class="med-col">cpc</td>
+          <td class="cont-col">797612380306</td>
+          <td class="camp-col">20848125317</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Lead #27614382</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Gerardo Bandeira Bandeira</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00-Lal Lista de Clientes l 25-50-maquinas-hidrauli…</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">05/06/2026</td>
+          <td class="name-col">Cleber Barbosa</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+          <td class="cont-col">Ad 02- video</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">03/06/2026</td>
+          <td class="name-col">Leandro Rocha</td>
+          <td class="stage-nm">Negociação</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+          <td class="cont-col">Ad 03- videomaker bom</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">03/06/2026</td>
+          <td class="name-col">Lead #27596240</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Joemio oliveira matos</td>
+          <td class="stage-nm">Negociação</td>
+          <td><span class="bdg-ig">Instagram</span></td>
+          <td class="med-col">00- Interesses Construção e Investimento l 25-50 -…</td>
+          <td class="cont-col">Ad 03- Videos - formas</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][F…</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Lead #27585238</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr>
+        <tr>
+          <td class="date-col">02/06/2026</td>
+          <td class="name-col">Edevaldo Esqz</td>
+          <td class="stage-nm">Fechamento no futuro</td>
+          <td><span class="bdg-fb">Facebook</span></td>
+          <td class="med-col">00-Lal Lista de Clientes l 25-50-maquinas-hidrauli…</td>
+          <td class="cont-col">[AD8][VID]</td>
+          <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][M…</td>
+        </tr>
+        <tr>
+          <td class="date-col">01/06/2026</td>
+          <td class="name-col">Luky Diego</td>
+          <td class="stage-nm">Orçamento enviado</td>
+          <td><span class="bdg-sem">—</span></td>
+          <td class="med-col">—</td>
+          <td class="cont-col">—</td>
+          <td class="camp-col">—</td>
+        </tr></tbody>
+  </table></div>
+</div>
+
+<div class="footer">Atlântica Máquinas · atlanticamaquinas.kommo.com · Funil de Vendas 2026 · 16/06/2026 11:55</div>
+</body>
+</html>

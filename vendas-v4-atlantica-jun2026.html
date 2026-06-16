@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Atlântica — 10 Vendas V4</title>
+<style>
+  :root {
+    --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#e2e8f0;
+    --sub:#94a3b8; --red:#ef4444; --green:#10b981; --yellow:#f59e0b;
+    --blue:#3b82f6; --purple:#a855f7; --sky:#38bdf8;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text);
+          font-family:'Segoe UI',system-ui,sans-serif; padding:28px;
+          max-width:1400px; margin:0 auto; }
+  h1 { font-size:1.5rem; font-weight:700; margin-bottom:4px; }
+  .subtitle { color:var(--sub); font-size:.88rem; margin-bottom:24px; }
+
+  /* KPIs */
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center; }
+  .kpi-label { font-size:.68rem; color:var(--sub); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+  .kpi-val { font-size:1.9rem; font-weight:800; }
+  .kpi-sub { font-size:.72rem; color:var(--sub); margin-top:4px; }
+  .kpi.green  .kpi-val { color:var(--green); }
+  .kpi.blue   .kpi-val { color:var(--blue); }
+  .kpi.yellow .kpi-val { color:var(--yellow); }
+  .kpi.red    .kpi-val { color:var(--red); }
+
+  /* Alerta */
+  .alert { background:#1a0f0f; border:1px solid #854d0e; border-radius:8px;
+            padding:14px 18px; margin-bottom:20px; font-size:.84rem;
+            color:#fde68a; line-height:1.7; }
+  .alert strong { color:#fbbf24; }
+
+  /* Tabela */
+  .section { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .section h2 { font-size:.95rem; font-weight:700; color:var(--blue); margin-bottom:14px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.8rem; }
+  th { background:#0f172a; color:var(--sub); text-align:left; padding:8px 10px;
+        font-size:.67rem; text-transform:uppercase; letter-spacing:.04em;
+        border-bottom:1px solid var(--border); }
+  td { padding:8px 10px; border-bottom:1px solid #1e2d3d; vertical-align:middle; }
+  tr:hover td { background:#243447; }
+
+  .row-sem-utm td { background:#1a1410 !important; }
+  .row-sem-utm:hover td { background:#243240 !important; }
+
+  .num-col  { width:32px; color:var(--sub); font-size:.72rem; text-align:center; }
+  .date-col { width:90px; color:var(--sub); font-size:.78rem; white-space:nowrap; }
+  .name-col { max-width:180px; font-weight:600; }
+  .val-col  { width:90px; font-weight:800; color:var(--green); text-align:right; white-space:nowrap; }
+  .med-col  { color:var(--sky); font-size:.76rem; max-width:200px;
+               overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .camp-col { color:var(--text); font-size:.74rem; max-width:240px;
+               overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cont-col { color:var(--yellow); font-size:.76rem; max-width:180px;
+               overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* Badges */
+  .badge-fb     { background:#1e3a8a; color:#93c5fd; padding:2px 9px; border-radius:5px; font-size:.7rem; font-weight:700; }
+  .badge-ig     { background:#4a044e; color:#e879f9; padding:2px 9px; border-radius:5px; font-size:.7rem; font-weight:700; }
+  .badge-sem    { background:#1e293b; color:#64748b; padding:2px 9px; border-radius:5px; font-size:.7rem; font-style:italic; }
+  .badge-sem-utm { background:#451a03; color:#fb923c; padding:2px 8px; border-radius:4px; font-size:.65rem; font-weight:700; margin-right:4px; letter-spacing:.04em; }
+  .badge-other  { background:#1e293b; color:var(--sub); padding:2px 9px; border-radius:5px; font-size:.7rem; }
+  .badge-nativo { background:#0c2a4a; color:var(--sky); padding:2px 9px; border-radius:5px; font-size:.7rem; font-weight:700; }
+  .badge-lp     { background:#1e1b4b; color:#a5b4fc; padding:2px 9px; border-radius:5px; font-size:.7rem; font-weight:700; }
+
+  .footer { text-align:center; color:var(--sub); font-size:.74rem; margin-top:24px; }
+
+  /* Legenda */
+  .legend { display:flex; gap:16px; align-items:center; margin-bottom:12px; font-size:.78rem; color:var(--sub); }
+  .legend-box { width:14px; height:14px; border-radius:3px; display:inline-block; margin-right:4px; }
+  .leg-utm { background:#1e293b; border:1px solid var(--border); }
+  .leg-sem { background:#1e293b; border:1px solid var(--border); opacity:.5; }
+</style>
+</head>
+<body>
+
+<h1>Atlântica Máquinas — Vendas V4 (Funil 2026)</h1>
+<p class="subtitle">10 vendas ganhas com tag V4 · Funil de Vendas 2026 · Gerado em 16/06/2026 12:06</p>
+
+<div class="kpis">
+  <div class="kpi blue">
+    <div class="kpi-label">Total Vendas</div>
+    <div class="kpi-val">10</div>
+    <div class="kpi-sub">Funil 2026 · tags V4</div>
+  </div>
+  <div class="kpi green">
+    <div class="kpi-label">Receita Total</div>
+    <div class="kpi-val">R$151,100</div>
+    <div class="kpi-sub">soma das 10 vendas</div>
+  </div>
+  <div class="kpi yellow">
+    <div class="kpi-label">Com UTM</div>
+    <div class="kpi-val">4</div>
+    <div class="kpi-sub">40% rastreadas</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">Sem UTM</div>
+    <div class="kpi-val">6</div>
+    <div class="kpi-sub">60% sem origem</div>
+  </div>
+</div>
+
+<div class="alert">
+  <strong>⚠ Atenção:</strong> 6 de 10 vendas (60%) não possuem UTM registrado no CRM.
+  Provável causa: leads vindos de Landing Page (V4 LP) com tracking incompleto ou acesso direto.
+  Os 4 leads rastreados vieram todos de <strong>Instagram/Facebook</strong> via campanhas <strong>[V4CO][ONGOING][ABO][CADASTRO][NATIVO]</strong>.
+</div>
+
+<div class="section">
+  <h2>Tabela de origens — 10 vendas ganhas</h2>
+  <div class="legend">
+    <span><span class="legend-box leg-utm"></span> Com UTM rastreável</span>
+    <span><span class="badge-sem-utm">SEM UTM</span> Sem origem rastreável — venda nossa, UTM não registrado</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Data criação</th>
+          <th>Lead</th>
+          <th>Tag V4</th>
+          <th>Valor</th>
+          <th>Source</th>
+          <th>Conjunto (medium)</th>
+          <th>Campanha</th>
+          <th>Criativo (content)</th>
+        </tr>
+      </thead>
+      <tbody>
+    <tr class="row-sem-utm">
+      <td class="num-col">1</td>
+      <td class="date-col">12/06/2026</td>
+      <td class="name-col"><span class="badge-sem-utm">SEM UTM</span> Lead #27670894</td>
+      <td><span class="badge-nativo">V4 Nativo</span></td>
+      <td class="val-col">R$10,900</td>
+      <td><span class="badge-sem">Sem rastreio</span></td>
+      <td class="med-col">—</td>
+      <td class="camp-col">—</td>
+      <td class="cont-col">—</td>
+    </tr>
+    <tr class="">
+      <td class="num-col">2</td>
+      <td class="date-col">10/06/2026</td>
+      <td class="name-col">Comercial Farias</td>
+      <td><span class="badge-nativo">V4 Nativo</span></td>
+      <td class="val-col">R$12,900</td>
+      <td><span class="badge-ig">Instagram</span></td>
+      <td class="med-col">00- Lal Lista de Clientes l 25-50</td>
+      <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][MOTION][MAQ…</td>
+      <td class="cont-col">Ad05-video-maquina</td>
+    </tr>
+    <tr class="">
+      <td class="num-col">3</td>
+      <td class="date-col">04/06/2026</td>
+      <td class="name-col">Ecoar Climatização</td>
+      <td><span class="badge-nativo">V4 Nativo</span></td>
+      <td class="val-col">R$16,600</td>
+      <td><span class="badge-ig">Instagram</span></td>
+      <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+      <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][MOTION][MAQ…</td>
+      <td class="cont-col">Ad 03- videomaker bom</td>
+    </tr>
+    <tr class="row-sem-utm">
+      <td class="num-col">4</td>
+      <td class="date-col">02/06/2026</td>
+      <td class="name-col"><span class="badge-sem-utm">SEM UTM</span> Lead #27586038</td>
+      <td><span class="badge-lp">V4 LP</span></td>
+      <td class="val-col">R$13,450</td>
+      <td><span class="badge-sem">Sem rastreio</span></td>
+      <td class="med-col">—</td>
+      <td class="camp-col">—</td>
+      <td class="cont-col">—</td>
+    </tr>
+    <tr class="">
+      <td class="num-col">5</td>
+      <td class="date-col">31/05/2026</td>
+      <td class="name-col">Cliente Leon 321-IND / PEDIDO 16045 - NATAL - RIO GRANDE DO NORTE -  CRM</td>
+      <td><span class="badge-nativo">V4 Nativo</span></td>
+      <td class="val-col">R$12,900</td>
+      <td><span class="badge-ig">Instagram</span></td>
+      <td class="med-col">00-Lal Lista de Clientes l 25-50-maquinas-hidraulicas</td>
+      <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][MAQUINAS]</td>
+      <td class="cont-col">[AD8][VID]</td>
+    </tr>
+    <tr class="">
+      <td class="num-col">6</td>
+      <td class="date-col">23/05/2026</td>
+      <td class="name-col">Kennedy Almeida</td>
+      <td><span class="badge-nativo">V4 Nativo</span></td>
+      <td class="val-col">R$16,800</td>
+      <td><span class="badge-fb">Facebook</span></td>
+      <td class="med-col">00- Interesses Construção e Investimento l 25-50</td>
+      <td class="camp-col">[V4CO][ONGOING][ABO][CADASTRO][NATIVO][MISTO][BRASIL][MOTION][MAQ…</td>
+      <td class="cont-col">Ad 03- videomaker bom</td>
+    </tr>
+    <tr class="row-sem-utm">
+      <td class="num-col">7</td>
+      <td class="date-col">19/05/2026</td>
+      <td class="name-col"><span class="badge-sem-utm">SEM UTM</span> Lead #27427424</td>
+      <td><span class="badge-lp">V4 LP</span></td>
+      <td class="val-col">R$3,400</td>
+      <td><span class="badge-sem">Sem rastreio</span></td>
+      <td class="med-col">—</td>
+      <td class="camp-col">—</td>
+      <td class="cont-col">—</td>
+    </tr>
+    <tr class="row-sem-utm">
+      <td class="num-col">8</td>
+      <td class="date-col">15/05/2026</td>
+      <td class="name-col"><span class="badge-sem-utm">SEM UTM</span> Lead #27397696</td>
+      <td><span class="badge-nativo">V4 Nativo</span></td>
+      <td class="val-col">R$42,850</td>
+      <td><span class="badge-sem">Sem rastreio</span></td>
+      <td class="med-col">—</td>
+      <td class="camp-col">—</td>
+      <td class="cont-col">—</td>
+    </tr>
+    <tr class="row-sem-utm">
+      <td class="num-col">9</td>
+      <td class="date-col">13/05/2026</td>
+      <td class="name-col"><span class="badge-sem-utm">SEM UTM</span> Anderclei Oliveira Santos</td>
+      <td><span class="badge-lp">V4 LP</span></td>
+      <td class="val-col">R$17,900</td>
+      <td><span class="badge-sem">Sem rastreio</span></td>
+      <td class="med-col">—</td>
+      <td class="camp-col">—</td>
+      <td class="cont-col">—</td>
+    </tr>
+    <tr class="row-sem-utm">
+      <td class="num-col">10</td>
+      <td class="date-col">04/05/2026</td>
+      <td class="name-col"><span class="badge-sem-utm">SEM UTM</span> Lead #27306754</td>
+      <td><span class="badge-lp">V4 LP</span></td>
+      <td class="val-col">R$3,400</td>
+      <td><span class="badge-sem">Sem rastreio</span></td>
+      <td class="med-col">—</td>
+      <td class="camp-col">—</td>
+      <td class="cont-col">—</td>
+    </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">Atlântica Máquinas · atlanticamaquinas.kommo.com · Funil de Vendas 2026 · 16/06/2026 12:06</div>
+</body>
+</html>
